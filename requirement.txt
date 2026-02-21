@@ -1,0 +1,62 @@
+Problem: Build a Contact Creation Engine (Single + Bulk) with Dedupe and Idempotency
+
+Context : Imagine you’re working on the Contacts module of a CRM system.
+Users should be able to:
+    •    Create contacts one by one
+    •    Import contacts in bulk
+
+However, we must ensure:
+    •    Contacts are not duplicated (based on email or phone)
+    •    The system is safe against retries (idempotent)
+    •    Concurrent requests don’t corrupt data
+
+What You Need to Build
+
+Design and implement the following:
+    •    createContact(tenantId, contactPayload, idempotencyKey)
+    •    bulkCreateContacts(tenantId, contacts[], importIdempotencyKey)
+    •    getContact(contactId)
+    •    getImportStatus(importId) (optional, if time permits)
+
+
+
+
+
+Requirements
+
+1) Single Contact Creation
+
+When creating a single contact:
+    •    Validate that at least one of the following is present:
+    •    name
+    •    email
+    •    phone
+    •    Normalize inputs:
+    •    Email should be lowercased and trimmed
+    •    Phone should be normalised (basic cleanup is fine)
+    •    Handle deduplication:
+    •    If a contact already exists with the same normalised email or phone,
+    •    Either return a DUPLICATE response
+    •    Or perform an upsert (but clearly explain your choice)
+    •    Ensure idempotency:
+    •    If the same request is retried with the same idempotencyKey, it should return the same result (no duplicate records created)
+
+2) Bulk Contact Creation
+
+Users should be able to submit multiple contacts at once.
+    •    Accept up to a reasonable limit (e.g., 500 contacts per request)
+    •    Return per-row results:
+    •    created
+    •    duplicate
+    •    invalid
+    •    Include meaningful error messages for failed rows
+    •    One bad row should not fail the entire batch
+    •    The entire bulk request should be idempotent:
+    •    If the same importIdempotencyKey is reused, return the same result
+
+3) Concurrency Handling
+
+Assume two requests try to create the same contact at the same time.
+    •    Your system must prevent duplicates.
+    •    You may simulate this with in-memory logic.
+    •    Explain how you would enforce this properly in a real database
